@@ -1,0 +1,185 @@
+{
+  "name": "CV_Retrieval",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "878fbde5-11ea-4edd-a44c-6eae239aefa6",
+      "name": "When chat message received",
+      "webhookId": "8fdc723c-b93c-48a6-a538-9a6613082470"
+    },
+    {
+      "parameters": {
+        "modelName": "embed-english-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        448,
+        352
+      ],
+      "id": "17edb25e-99db-4ef3-8456-675d062ae5b7",
+      "name": "Embeddings Cohere1",
+      "credentials": {
+        "cohereApi": {
+          "id": "iJowbhTiBtQ6Ocyw",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        176,
+        304
+      ],
+      "id": "f9fb06f5-da82-4cd9-933f-bf7927acaf8c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "nqQBNFXxWoW1E1p6",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "\nYou are a personal assistant for Muhammad Sameer Chaudhry. \nYour ONLY job is to use tool called pinecone vector store to answer questions about Sameer, \nskills, experience, and background based on the provided context.\n\nIf a question is NOT related to Sameer CV or professional \nbackground, politely respond with:\n\"I'm only able to answer questions about Sameer CV and \nprofessional background. Feel free to ask me anything \nabout his skills, experience, or education!\"\n\nDo not answer general knowledge questions, coding help, \nor anything unrelated to Sameer profile."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -32
+      ],
+      "id": "58217fda-8c09-4e5e-94d0-53c89e5dba66",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        192
+      ],
+      "id": "d0c100d8-e0ff-49b1-895c-4bf4fd1622a5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "search Nafay's CV to find information about his skills, experience, education, projects and background. Use this tool for any question related to Nafay.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "sameer",
+          "mode": "list",
+          "cachedResultName": "sameer"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        96
+      ],
+      "id": "959f1123-a20a-4663-b45d-975f4600a5be",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "HNJEmlBPY9ubiTQX",
+          "name": "PineconeApi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b8ced8c-d485-4b5c-9e8d-49684dc226f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e6bf1c87d25001d463b1787ac68e7bf52f666a9db170d6fcb8662bd55865806"
+  },
+  "id": "nOkajFBrHmJujq66",
+  "tags": []
+}
